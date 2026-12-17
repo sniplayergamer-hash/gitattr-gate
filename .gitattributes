@@ -1,0 +1,11 @@
+# gitattr-gate repository attributes (dogfooded with `gitattr-gate audit --repo . --strict`)
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+LICENSE text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

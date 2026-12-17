@@ -1,0 +1,27 @@
+# gitattr-gate
+
+> Zero-dependency offline `.gitattributes` static auditor, `gitattributes(5)` precedence simulator, Git LFS / binary-corruption guard, SARIF 2.1.0 CI gate, and deterministic auto-fixer (Python 3.9+ stdlib, MIT).
+
+## Install
+
+- GitHub install (Python 3.9+, 0 runtime dependencies): `pip install git+https://github.com/sniplayergamer-hash/gitattr-gate.git`
+- Run from source: `PYTHONPATH=src python3 -m gitattr_gate --help`
+- GitHub Action: `uses: sniplayergamer-hash/gitattr-gate@main`
+
+## Core CLI Commands
+
+- `gitattr-gate audit [PATHS...] [--repo DIR] [--format text|json|sarif|github] [--strict] [--ignore CODES] [--output FILE]`
+- `gitattr-gate explain <FILE_PATH> [--repo DIR] [-f FILE] [--format text|json]`
+- `gitattr-gate fix [PATHS...] [--dry-run] [--diff] [-i|--in-place] [--check]`
+
+## Key Files
+
+- [README.md](README.md): Overview, verified CLI examples, 24-rule table (`GA001`–`GA024`), competitor comparison, and when to use / not use.
+- [action.yml](action.yml): Zero-install Composite GitHub Action with SARIF 2.1.0 and GitHub annotations support.
+- [src/gitattr_gate/parser.py](src/gitattr_gate/parser.py): Exact `gitattributes(5)` byte-level parser (BOM, CRLF, quotes, macros, Trojan Source bidi detection).
+- [src/gitattr_gate/matcher.py](src/gitattr_gate/matcher.py): Linear-time cached glob matcher and multi-directory `explain_path` simulator.
+- [src/gitattr_gate/rules.py](src/gitattr_gate/rules.py): 24 static, security, LFS, shadowing, and `--repo` working-tree audit rules (`GA001`–`GA024`).
+- [src/gitattr_gate/fixer.py](src/gitattr_gate/fixer.py): Deterministic, comment-preserving, permission-preserving atomic auto-fixer.
+- [src/gitattr_gate/formatters.py](src/gitattr_gate/formatters.py): Output formatters for terminal text, JSON, SARIF 2.1.0, GitHub Actions annotations, and `explain`.
+- [src/gitattr_gate/cli.py](src/gitattr_gate/cli.py): CLI entry point and symlink-safe repository discovery.
+- [tests/](tests/): 40 unit, E2E subprocess, security regression, stress, and Unicode/Turkish tests (`python3 -m unittest discover -s tests -v`).

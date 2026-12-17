@@ -1,0 +1,84 @@
+name: "gitattr-gate"
+description: "Offline .gitattributes auditor, LFS/binary-corruption guard, and SARIF 2.1.0 CI gate."
+author: "sniplayergamer-hash"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  paths:
+    description: "Optional space-separated .gitattributes files or directories to audit."
+    required: false
+    default: ""
+  repo:
+    description: "Repository root directory for nested discovery and binary/script verification."
+    required: false
+    default: "."
+  format:
+    description: "Output format: text, json, sarif, or github."
+    required: false
+    default: "github"
+  strict:
+    description: "Fail on warnings as well as errors (true/false)."
+    required: false
+    default: "false"
+  ignore:
+    description: "Comma-separated rule codes to ignore (e.g., GA004,GA022)."
+    required: false
+    default: ""
+  output:
+    description: "Optional file path to write output (e.g., gitattr-gate.sarif)."
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run gitattr-gate audit
+      shell: bash
+      env:
+        ACTION_SRC: ${{ github.action_path }}/src
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_REPO: ${{ inputs.repo }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_IGNORE: ${{ inputs.ignore }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+      run: |
+        python3 - << 'PYEOF'
+        import os
+        import shlex
+        import sys
+
+        sys.path.insert(0, os.environ["ACTION_SRC"])
+        from gitattr_gate.cli import main
+
+        argv = ["audit"]
+        raw_paths = os.environ.get("INPUT_PATHS", "").strip()
+        if raw_paths:
+            try:
+                argv.extend(shlex.split(raw_paths))
+            except ValueError as exc:
+                print(f"error: invalid paths input: {exc}", file=sys.stderr)
+                sys.exit(2)
+
+        repo = os.environ.get("INPUT_REPO", "").strip()
+        if repo:
+            argv.extend(["--repo", repo])
+
+        fmt = os.environ.get("INPUT_FORMAT", "github").strip() or "github"
+        argv.extend(["--format", fmt])
+
+        if os.environ.get("INPUT_STRICT", "").strip().lower() == "true":
+            argv.append("--strict")
+
+        ignore = os.environ.get("INPUT_IGNORE", "").strip()
+        if ignore:
+            argv.extend(["--ignore", ignore])
+
+        output = os.environ.get("INPUT_OUTPUT", "").strip()
+        if output:
+            argv.extend(["--output", output])
+
+        sys.exit(main(argv))
+        PYEOF
